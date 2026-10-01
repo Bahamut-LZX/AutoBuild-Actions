@@ -1,0 +1,46 @@
+--- a/package/base-files/files/etc/board.d/99-default_network
++++ b/package/base-files/files/etc/board.d/99-default_network
+@@ -8,8 +8,41 @@
+ 
+ json_is_a network object && exit 0
+ 
+-ucidef_set_interface_lan 'eth0'
+-[ -d /sys/class/net/eth1 ] && ucidef_set_interface_wan 'eth1'
++# Port used as WAN. Falls back to the first NIC if the port does not exist.
++WAN_PORT="${WAN_PORT:-eth1}"
++
++# Collect all eth ports that actually exist, in numeric order
++eth_ports=""
++i=0
++while [ "$i" -le 15 ]; do
++	[ -d "/sys/class/net/eth$i" ] && eth_ports="$eth_ports eth$i"
++	i=$((i + 1))
++done
++eth_ports="${eth_ports# }"
++
++set -- $eth_ports
++eth_count=$#
++
++if [ "$eth_count" -gt 1 ]; then
++	# More than one port: keep a single WAN, use the rest as LAN
++	wan_if="$WAN_PORT"
++	case " $eth_ports " in
++		*" $WAN_PORT "*) ;;
++		*) wan_if="$1" ;;
++	esac
++
++	lan_if=""
++	for dev in $eth_ports; do
++		[ "$dev" = "$wan_if" ] && continue
++		lan_if="$lan_if${lan_if:+ }$dev"
++	done
++
++	[ -n "$lan_if" ] && ucidef_set_interface_lan "$lan_if"
++	[ -n "$wan_if" ] && ucidef_set_interface_wan "$wan_if"
++elif [ "$eth_count" -eq 1 ]; then
++	# Only one port: use it as LAN
++	ucidef_set_interface_lan "$eth_ports"
++fi
+ 
+ board_config_flush
+ 

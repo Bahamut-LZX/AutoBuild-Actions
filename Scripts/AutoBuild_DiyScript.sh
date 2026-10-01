@@ -42,7 +42,8 @@ Firmware_Diy_Core() {
 	AutoBuild_Features=true
 	# 添加 AutoBuild 固件特性, true: [开启]; false: [关闭]
 	
-	AutoBuild_Features_Patch=false
+	AutoBuild_Features_Patch=true
+	# Apply patches from CustomFiles/Patches/${OP_AUTHOR}-${OP_REPO}, true: [enabled]; false: [disabled]
 	AutoBuild_Features_Kconfig=false
 }
 
@@ -145,8 +146,6 @@ EOF
 			x86_64)
 				# Modify ttyd config
 				sed -i "s?/bin/login?/usr/libexec/login.sh?g" ${FEEDS_PKG}/ttyd/files/ttyd.config
-				# Add default lan port
-				sed -i "/[ -d /sys/class/net/eth1 ] && ucidef_set_interface_wan 'eth1'/a\[ -d /sys/class/net/eth2 ] && ucidef_set_interface_lan 'eth0 eth2'" ${BASE_FILES}/etc/board.d/99-default_network
 				# set llvm.download-ci-llvm=false
 				# sed -i 's/--set=llvm\.download-ci-llvm=true/--set=llvm.download-ci-llvm=false/' ${FEEDS_PKG}/rust/Makefile
 				# delete openclah default disable when openwrt upgrade
