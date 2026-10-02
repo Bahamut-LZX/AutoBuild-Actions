@@ -157,7 +157,6 @@ EOF
 				rm -r ${FEEDS_PKG}/open-app-filter
 
 				# Add packages
-				AddPackage other sirpdboy netspeedtest main
 				AddPackage OAF destan19 OpenAppFilter master
 
 				# Add config
@@ -169,8 +168,8 @@ EOF
 				PKG_Add_Config luci-app-ddns
 				PKG_Add_Config ddns-scripts-aliyun
 				PKG_Add_Config ddns-scripts-huaweicloud
-				# PKG_Add_Config luci-app-netspeedtest
 				PKG_Add_Config luci-app-oaf
+				PKG_Add_Config luci-app-homebox
 
 			;;
 			esac
