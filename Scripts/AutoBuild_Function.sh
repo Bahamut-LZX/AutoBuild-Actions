@@ -323,7 +323,7 @@ Firmware_Diy_End() {
 	ECHO "[$(date "+%H:%M:%S")] Actions Avaliable: $(df -h | grep "/dev/root" | awk '{printf $4}')"
 	cd ${WORK}
 	echo -e "### FIRMWARE OUTPUT ###"
-	du -ah bin/targets | egrep -v "${Regex_Skip}" | grep -v 'ipk'
+	du -ah bin/targets | egrep -v "${Regex_Skip}" | grep -v 'apk'
 	MKDIR ${WORK}/bin/Firmware
 	Fw_Path="${WORK}/bin/targets/${TARGET_BOARD}/${TARGET_SUBTARGET}"
 	cd "${Fw_Path}"
@@ -339,7 +339,11 @@ Firmware_Diy_End() {
 		fi
 	;;
 	*)
-		if [[ -n ${Fw_MFormat} ]]
+		local Sysupgrade_Fw="$(List_Sysupgrade_Fw)"
+		if [[ -n ${Sysupgrade_Fw} ]]
+		then
+			Process_Sysupgrade_Fw ${Sysupgrade_Fw}
+		elif [[ -n ${Fw_MFormat} ]]
 		then
 			Process_Fw ${Fw_MFormat}
 		else
@@ -358,6 +362,32 @@ Firmware_Diy_End() {
 Process_Fw() {
 	while [[ $1 ]];do
 		Process_Fw_Core $1 $(List_Fw $1 | Regex)
+		shift
+	done
+}
+
+List_Sysupgrade_Fw() {
+	local X
+	for X in $(List_sha256);do
+		[[ ${X} == *sysupgrade* ]] && cut -d "*" -f2 <<< "${X}"
+	done
+}
+
+Process_Sysupgrade_Fw() {
+	local Fw_Format
+	while [[ $1 ]];do
+		case $1 in
+		*sysupgrade.*)
+			Fw_Format="${1##*sysupgrade.}"
+			Fw=${AutoBuild_Fw/SHA256/$(Get_sha256 $1)}
+			Fw=${Fw/FORMAT/${Fw_Format}}
+			if [[ -f $1 ]]
+			then
+				ECHO "Move sysupgrade firmware [$1] to [${Fw}] ..."
+				mv -f $1 ${Fw}
+			fi
+		;;
+		esac
 		shift
 	done
 }
