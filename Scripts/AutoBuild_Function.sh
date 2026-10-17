@@ -26,7 +26,7 @@ Firmware_Diy_Start() {
 		zzz_Default_Version="$(egrep -o "R[0-9]+\.[0-9]+\.[0-9]+" ${Version_File})"
 		OP_VERSION="${zzz_Default_Version}-${Compile_Date}"
 	;;
-	immortalwrt/immortalwrt | padavanonly/immortalwrtARM | hanwckf/immortalwrt-mt798x)
+	immortalwrt/immortalwrt | padavanonly/immortalwrtARM | hanwckf/immortalwrt-mt798x | chasey-dev/immortalwrt-mt798x-rebase)
 		Version_File=package/base-files/files/etc/openwrt_release
 		OP_VERSION="${OP_VERSION_HEAD}${Compile_Date}"
 	;;
@@ -36,7 +36,7 @@ Firmware_Diy_Start() {
 	esac
 	while [[ -z ${x86_Test} ]]
 	do
-		x86_Test="$(egrep -o "CONFIG_TARGET.*DEVICE.*=y" ${CONFIG_TEMP} | sed -r 's/CONFIG_TARGET_(.*)_DEVICE_(.*)=y/\1/')"
+		x86_Test="$(egrep -o "CONFIG_TARGET.*DEVICE.*=y" ${CONFIG_TEMP} | egrep -v 'PER_DEVICE_ROOTFS|CONFIG_TARGET_DEVICE_PACKAGES_' | sed -r 's/CONFIG_TARGET_(.*)_DEVICE_(.*)=y/\1/')"
 		[[ -n ${x86_Test} ]] && break
 		x86_Test="$(egrep -o "CONFIG_TARGET.*Generic=y" ${CONFIG_TEMP} | sed -r 's/CONFIG_TARGET_(.*)_Generic=y/\1/')"
 		[[ -z ${x86_Test} ]] && break
@@ -45,7 +45,7 @@ Firmware_Diy_Start() {
 	then
 		TARGET_PROFILE=x86_64
 	else
-		TARGET_PROFILE="$(egrep -o "CONFIG_TARGET.*DEVICE.*=y" ${CONFIG_TEMP} | sed -r 's/.*DEVICE_(.*)=y/\1/')"
+		TARGET_PROFILE="$(egrep -o "CONFIG_TARGET.*DEVICE.*=y" ${CONFIG_TEMP} | egrep -v 'PER_DEVICE_ROOTFS|CONFIG_TARGET_DEVICE_PACKAGES_' | sed -r 's/.*DEVICE_(.*)=y/\1/')"
 	fi
 	TARGET_BOARD="$(awk -F '[="]+' '/TARGET_BOARD/{print $2}' ${CONFIG_TEMP})"
 	TARGET_SUBTARGET="$(awk -F '[="]+' '/TARGET_SUBTARGET/{print $2}' ${CONFIG_TEMP})"
@@ -164,7 +164,7 @@ EOF
 				sed -i "s?${zzz_Default_Version}?${zzz_Default_Version} @ ${Author} [${Display_Date}]?g" ${Version_File}
 			fi
 		;;
-		immortalwrt/immortalwrt | padavanonly/immortalwrtARM | hanwckf/immortalwrt-mt798x)
+		immortalwrt/immortalwrt | padavanonly/immortalwrtARM | hanwckf/immortalwrt-mt798x | chasey-dev/immortalwrt-mt798x-rebase)
 			Copy ${CustomFiles}/Depends/openwrt_release_immortalwrt ${BASE_FILES}/etc openwrt_release
 			Copy ${CustomFiles}/Depends/os-release_immortalwrt ${BASE_FILES}/usr/lib os-release
 			if [[ -n ${TARGET_FLAG} ]]
@@ -237,6 +237,9 @@ Firmware_Diy_Other() {
 			;;
 			hanwckf/immortalwrt-mt798x*)
 				Patch_Path=${CustomFiles}/Patches/immortalwrt-mt798x
+			;;
+			chasey-dev/immortalwrt-mt798x-rebase*)
+				Patch_Path=${CustomFiles}/Patches/chasey-dev-immortalwrt-mt798x-rebase
 			;;
 			esac
 			if [[ -d ${Patch_Path} ]]

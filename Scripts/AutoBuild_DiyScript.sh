@@ -22,7 +22,11 @@ Firmware_Diy_Core() {
 	# 固件标签 (名称后缀), 适用不同配置文件, AUTO: [自动识别]
 	
 	Default_IP="192.168.2.1"
-	# 固件 IP 地址
+	case "${CONFIG_FILE}" in
+	h3c_magic-nx30-pro)
+		Default_IP="192.168.124.1"
+	;;
+	esac
 	
 	Default_Title="Powered by AutoBuild-Actions"
 	# 固件终端首页显示的额外信息
@@ -170,6 +174,30 @@ EOF
 				PKG_Add_Config ddns-scripts-huaweicloud
 				PKG_Add_Config luci-app-oaf
 				PKG_Add_Config luci-app-homebox
+
+			;;
+			esac
+		;;
+		esac
+	;;
+	chasey-dev/immortalwrt-mt798x-rebase*)
+		case "${TARGET_PROFILE}" in
+		h3c_magic-nx30-pro)
+			sed -i -- 's:/bin/ash:'/bin/bash':g' ${BASE_FILES}/etc/passwd
+			case "${CONFIG_FILE}" in
+			h3c_magic-nx30-pro)
+				# Modify ttyd config
+				sed -i "s?/bin/login?/usr/libexec/login.sh?g" ${FEEDS_PKG}/ttyd/files/ttyd.config
+
+				# disable luci-app-attendedsysupgrade
+				sed -i "/+luci-app-attendedsysupgrade/d" ${FEEDS_LUCI}/*/Makefile
+
+				# Add config
+				PKG_Add_Config luci-app-argon-config
+				PKG_Add_Config luci-app-ttyd
+				PKG_Add_Config luci-app-adguardhome
+				PKG_Add_Config luci-app-smartdns
+				PKG_Add_Config luci-app-smartdns_INCLUDE_WebUI
 
 			;;
 			esac
